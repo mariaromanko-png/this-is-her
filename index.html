@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZADIG&VOLTAIRE — THIS IS HER!</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Barlow + Barlow Semi Condensed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP + ScrollTrigger (база для мікроанімацій) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <script>
+    /* ── Tailwind конфіг: кольори та шрифти з макету ── */
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'barlow': ['Barlow', 'sans-serif'],
+            'barlow-condensed': ['Barlow Semi Condensed', 'sans-serif'],
+          },
+          colors: {
+            'zadig-black':  '#070001',
+            'zadig-grey':   '#757474',
+            'zadig-white':  '#FFFFFF',
+          },
+          /* Розміри секцій із макету (1920×1080 viewport) */
+          height: {
+            'section': '100vh',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ── Базові стилі ── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: #fff;
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ─────────────────────────────────────────────
+       АНІМАЦІЙНІ КЛАСИ (GSAP-ready плейсхолдери)
+       Елементи з цими класами реєструються GSAP-ом
+       при ініціалізації і отримують fade-in / float
+    ───────────────────────────────────────────── */
+
+    /* Fade-in: елемент починає з opacity 0 + зсув вниз */
+    .anim-fade-in {
+      opacity: 0;
+      transform: translateY(32px);
+      /* GSAP ScrollTrigger анімує до opacity:1, translateY:0 */
+    }
+
+    /* Float: нескінченне легке «паріння» флакону */
+    .anim-float {
+      /* GSAP додасть: gsap.to('.anim-float', {y: -18, duration: 3,
+         ease: 'sine.inOut', yoyo: true, repeat: -1}) */
+    }
+
+    /* Parallax: фонові зображення рухаються повільніше скролу */
+    .anim-parallax-bg {
+      /* GSAP ScrollTrigger scrub: gsap.to img, {yPercent: -15, ...} */
+    }
+
+    /* Stagger: дочірні елементи з'являються по черзі */
+    .anim-stagger-parent > * {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    /* ── Кнопки: стрілка ліворуч у звичайній позиції, підкреслення всієї кнопки при hover ── */
+    .btn-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 6px 0;
+      text-decoration: none;
+      color: inherit;
+      text-align: left;
+    }
+
+    /* Іконка стрілки: перманентно видима ліворуч */
+    .btn-link .btn-arrow {
+      opacity: 1;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .btn-link:hover .btn-arrow,
+    .btn-link:focus .btn-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Текст кнопки */
+    .btn-link .btn-text {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      text-align: left;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      position: relative;
+    }
+
+    /* Підкреслення: лінія підкреслює ВСЮ кнопку при hover */
+    .btn-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: currentColor;
+      transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .btn-link:hover::after,
+    .btn-link:focus::after {
+      width: 100%;
+    }
+
+    /* ── Olfactive Pyramid: акордеон-розширення карток ── */
+    .pyramid-card {
+      transition: flex 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+      flex: 1 1 0%;
+      min-width: 0;
+      position: relative;
+    }
+    .pyramid-card.is-expanded {
+      flex: 2 1 0%;
+    }
+
+    /* Grayscale для collapsed карток; кольорове тільки на hover або is-expanded */
+    .pyramid-card img {
+      filter: grayscale(100%);
+      transition: filter 0.5s ease, transform 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .pyramid-card.is-expanded img,
+    .pyramid-card:hover img {
+      filter: grayscale(0%);
+    }
+
+    /* Ефект плівкової зернистості (film grain) на активній або hovered картці */
+    .pyramid-card .card-img-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+    .pyramid-card .card-img-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.4'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+    .pyramid-card.is-expanded .card-img-wrap::after,
+    .pyramid-card:hover .card-img-wrap::after {
+      opacity: 0.55;
+    }
+
+    /* ── Другий хедер: ховер та активний стан (чорний шрифт + делікатне підкреслення 1px зліва направо) ── */
+    .nav-sec-btn {
+      position: relative;
+      transition: color 0.25s ease, font-weight 0.25s ease;
+      color: #757474;
+      padding: 8px 12px;
+    }
+    .nav-sec-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 12px;
+      right: 12px;
+      height: 1px;
+      background-color: #000;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .nav-sec-btn:hover {
+      color: #000 !important;
+    }
+    .nav-sec-btn:hover::after {
+      transform: scaleX(1);
+    }
+    .nav-sec-btn.is-active,
+    .nav-sec-btn:active {
+      color: #000 !important;
+      font-weight: 600 !important;
+    }
+    .nav-sec-btn.is-active::after {
+      transform: scaleX(1);
+    }
+
+    /* Sticky nav transition */
+    #topbar-secondary {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* Запобігання висячим одиничним символам та плавні переходи */
+    p, h1, h2, h3, span, a {
+      text-wrap: pretty;
+    }
+
+    /* Smooth section transitions */
+    section {
+      will-change: transform;
+    }
+
+    /* Drawer transition */
+    #mobile-drawer {
+      transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    #mobile-drawer-backdrop {
+      transition: opacity 0.35s ease;
+    }
+  </style>
+</head>
+
+<body class="bg-white">
+
+  <!-- ══════════════════════════════════════════════
+       NAV: TOP BAR PRIMARY (видимий лише на Hero)
+       data-node-id="124:1564"
+  ══════════════════════════════════════════════ -->
+  <nav id="topbar-primary"
+       class="fixed top-0 left-0 right-0 z-50
+              flex items-center justify-between
+              bg-white px-6 sm:px-12 lg:px-[72px] h-[80px] border-b border-black/5"
+       aria-label="Primary navigation">
+
+    <!-- Векторний логотип ZADIG&VOLTAIRE без зайвого фону -->
+    <a href="#hero" class="anim-fade-in shrink-0 block" style="--delay:0s">
+      <img
+        src="assets/logo.svg"
+        alt="ZADIG&amp;VOLTAIRE"
+        width="200"
+        height="28"
+        class="block object-contain"
+      />
+    </a>
+
+    <!-- Навігаційні посилання + пошук (десктоп) / Бургер (мобільний) -->
+    <div class="flex items-center gap-4 sm:gap-12 lg:gap-[72px]">
+      <!-- Desktop Links -->
+      <div class="hidden md:flex items-center gap-6 lg:gap-[72px]">
+        <a href="buy.html"
+           class="anim-fade-in px-[8px] py-[8px]
+                  font-barlow-condensed font-medium text-[16px]
+                  leading-[24px] text-zadig-grey
+                  hover:text-zadig-black transition-colors whitespace-nowrap"
+           style="--delay:0.1s">
+          Buy perfume
+        </a>
+        <a href="javascript:void(0)" onclick="showToast()"
+           class="anim-fade-in px-[8px] py-[8px]
+                  font-barlow-condensed font-medium text-[16px]
+                  leading-[24px] text-zadig-grey
+                  hover:text-zadig-black transition-colors whitespace-nowrap"
+           style="--delay:0.2s">
+          Follow us
+        </a>
+        <a href="javascript:void(0)" onclick="showToast()"
+           class="anim-fade-in px-[8px] py-[8px]
+                  font-barlow-condensed font-medium text-[16px]
+                  leading-[24px] text-zadig-grey
+                  hover:text-zadig-black transition-colors whitespace-nowrap"
+           style="--delay:0.3s">
+          About
+        </a>
+      </div>
+
+      <!-- Desktop Search input -->
+      <div class="hidden sm:block anim-fade-in relative w-[160px] sm:w-[210px]" style="--delay:0.4s">
+        <div class="flex items-center justify-between pb-[6px]">
+          <input
+            type="text"
+            placeholder="Search..."
+            class="w-full bg-transparent border-none text-[15px] text-zadig-black placeholder-zadig-grey/60 focus:outline-none font-barlow pr-2"
+          />
+          <img src="assets/ic-search.svg" alt="Search" width="20" height="20" class="shrink-0 pointer-events-none" />
+        </div>
+        <div class="w-full h-px bg-black"></div>
+      </div>
+
+      <!-- Мобільна іконка бургер (3 рисочки) -->
+      <button type="button"
+              onclick="openDrawer()"
+              class="flex md:hidden flex-col justify-center items-center w-10 h-10 gap-1.5 focus:outline-none cursor-pointer"
+              aria-label="Open mobile navigation">
+        <span class="w-6 h-[2px] bg-black block transition-transform"></span>
+        <span class="w-6 h-[2px] bg-black block transition-transform"></span>
+        <span class="w-6 h-[2px] bg-black block transition-transform"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════════════
+       МОБІЛЬНА БІЧНА ШТОРКА (DRAWER) З МЕНЮ ТА КОНТАКТАМИ
+  ══════════════════════════════════════════════ -->
+  <div id="mobile-drawer-backdrop"
+       onclick="closeDrawer()"
+       class="fixed inset-0 bg-black/40 z-50 opacity-0 pointer-events-none transition-opacity duration-300">
+  </div>
+
+  <aside id="mobile-drawer"
+         class="fixed top-0 right-0 bottom-0 w-[85%] max-w-[360px] bg-white z-50 shadow-2xl p-6 flex flex-col justify-between translate-x-full transition-transform duration-300 ease-out"
+         aria-label="Mobile navigation drawer">
+
+    <!-- Верхній блок: Лого + Кнопка закриття (хрестик) -->
+    <div class="flex flex-col gap-6">
+      <div class="flex items-center justify-between border-b border-black/10 pb-4">
+        <a href="#hero" onclick="closeDrawer()" class="block">
+          <img src="assets/logo.svg" alt="ZADIG&amp;VOLTAIRE" width="160" height="22" class="block object-contain" />
+        </a>
+        <button type="button"
+                onclick="closeDrawer()"
+                class="w-10 h-10 flex items-center justify-center text-black text-2xl font-light hover:opacity-60 transition-opacity cursor-pointer"
+                aria-label="Close menu">
+          ✕
+        </button>
+      </div>
+
+      <!-- Пошуковий інпут у мобільному меню -->
+      <div class="relative w-full pt-1">
+        <div class="flex items-center justify-between pb-2 border-b border-black">
+          <input
+            type="text"
+            placeholder="Search fragrance, notes..."
+            class="w-full bg-transparent border-none text-[15px] text-black placeholder-zadig-grey focus:outline-none font-barlow pr-2"
+          />
+          <img src="assets/ic-search.svg" alt="Search" width="18" height="18" class="shrink-0" />
+        </div>
+      </div>
+
+      <!-- Навігація по сторінках та секціях лендингу -->
+      <nav class="flex flex-col gap-1 pt-2" aria-label="Mobile section navigation">
+        <p class="font-barlow-condensed font-semibold text-zadig-grey text-[13px] uppercase tracking-wider mb-2">Sections</p>
+        <button onclick="scrollToSection('discover')" class="text-left py-2 font-barlow-condensed font-medium text-[20px] text-black hover:opacity-60 transition-opacity">
+          Discover The Fragrance
+        </button>
+        <button onclick="scrollToSection('pyramid')" class="text-left py-2 font-barlow-condensed font-medium text-[20px] text-black hover:opacity-60 transition-opacity">
+          Olfactive Pyramid
+        </button>
+        <button onclick="scrollToSection('reviews')" class="text-left py-2 font-barlow-condensed font-medium text-[20px] text-black hover:opacity-60 transition-opacity">
+          Reviews
+        </button>
+        <button onclick="scrollToSection('buying')" class="text-left py-2 font-barlow-condensed font-medium text-[20px] text-black hover:opacity-60 transition-opacity">
+          Explore The Scent
+        </button>
+
+        <div class="w-full h-px bg-black/10 my-3"></div>
+
+        <p class="font-barlow-condensed font-semibold text-zadig-grey text-[13px] uppercase tracking-wider mb-2">Explore &amp; Shop</p>
+        <a href="buy.html" class="py-2 font-barlow-condensed font-semibold text-[20px] text-black block hover:opacity-70 transition-opacity">
+          BUY PERFUME
+        </a>
+        <a href="javascript:void(0)" onclick="showToast()" class="py-2 font-barlow-condensed font-medium text-[18px] text-zadig-grey hover:text-black transition-colors">
+          Follow us
+        </a>
+        <a href="javascript:void(0)" onclick="showToast()" class="py-2 font-barlow-condensed font-medium text-[18px] text-zadig-grey hover:text-black transition-colors">
+          About Brand
+        </a>
+      </nav>
+    </div>
+
+    <!-- Нижній блок: Контакти та соцмережі -->
+    <div class="pt-6 border-t border-black/10 flex flex-col gap-3 text-[14px] font-barlow text-zadig-grey">
+      <p class="font-barlow-condensed font-semibold text-black text-[15px] uppercase tracking-wider mb-0">Customer Care &amp; Boutiques</p>
+      <p class="mb-0 text-black">Paris Flagship · 20 Rue Cambon</p>
+      <a href="mailto:press@zadig-et-voltaire.com" class="text-black underline underline-offset-4">press@zadig-et-voltaire.com</a>
+      <div class="flex gap-4 pt-2">
+        <a href="javascript:void(0)" onclick="showToast()" class="text-black font-medium hover:opacity-60">Instagram</a>
+        <a href="javascript:void(0)" onclick="showToast()" class="text-black font-medium hover:opacity-60">TikTok</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Toast Notification for In-Progress links -->
+  <div id="toast-notification"
+       class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-black text-white px-6 py-3.5 shadow-2xl font-barlow text-[14px] flex items-center gap-3 transition-all duration-300 pointer-events-none opacity-0 translate-y-4 max-w-[90vw] text-center"
+       role="status" aria-live="polite">
+    <span class="w-2 h-2 rounded-full bg-white shrink-0 animate-pulse"></span>
+    <span id="toast-message">This section is currently under development. Stay tuned for updates!</span>
+  </div>
+
+
+  <!-- ══════════════════════════════════════════════
+       СЕКЦІЯ 1: HERO
+       data-node-id="33:232"
+       Фон: hero-bg.jpeg (відцентровано, щоб фото не злітало вгору)
+  ══════════════════════════════════════════════ -->
+  <section id="hero"
+           class="relative w-full min-h-screen overflow-hidden bg-zadig-black"
+           data-node-id="33:232">
+
+    <!-- Фонове зображення: правильне вертикальне центрування -->
+    <div class="absolute inset-0 anim-parallax-bg" aria-hidden="true">
+      <img
+        src="assets/hero-bg.jpeg"
+        alt=""
+        class="absolute inset-0 w-full h-full object-cover object-[center_35%] pointer-events-none"
+      />
+      <!-- Градієнтні оверлеї -->
+      <div class="absolute inset-0"
+           style="background: linear-gradient(180deg, rgba(0,0,0,0.2) 3.67%, rgba(102,102,102,0) 35.42%),
+                             linear-gradient(90deg, rgba(0,0,0,0.3) 0%, rgba(97,71,71,0) 100%)">
+      </div>
+    </div>
+
+    <!-- Контент Hero -->
+    <div class="relative z-10 min-h-screen px-6 sm:px-12 lg:px-[72px] flex flex-col justify-between pt-[130px] pb-[72px]">
+
+      <!-- ВЕРХНІЙ ЛІВИЙ КУТ: підзаголовок-опис -->
+      <div class="anim-fade-in max-w-[420px] text-left"
+           style="--delay:0.3s" data-node-id="198:2385">
+        <p class="font-barlow font-medium text-white text-[16px] leading-relaxed">
+          Born from the energy of Paris, this scent embodies
+          a fearless spirit and an effortless sense of individuality.<br/><br/>
+          It's a fragrance for those who dare to break the rules, embrace contrasts, and express themselves
+          without boundaries.
+        </p>
+      </div>
+
+      <!-- ЛІВИЙ НИЖНІЙ КУТ: кнопки розміщені НАД заголовком, як у прототипі -->
+      <div class="flex flex-col items-start">
+
+        <!-- CTA кнопки над заголовком -->
+        <div class="anim-fade-in flex flex-wrap gap-[24px] sm:gap-[36px] items-center mb-[28px]" style="--delay:0.5s">
+          <!-- BUY PERFUME (веде на buy.html) -->
+          <a href="buy.html" class="btn-link text-white">
+            <span class="btn-arrow">
+              <img src="assets/icon-arrow-white.svg" alt="" aria-hidden="true" width="18" height="18" />
+            </span>
+            <span class="btn-text">BUY PERFUME</span>
+          </a>
+          <!-- EXPLORE THE SCENT -->
+          <button onclick="document.getElementById('discover').scrollIntoView({behavior:'smooth'})"
+                  class="btn-link text-white">
+            <span class="btn-arrow">
+              <img src="assets/icon-arrow-white.svg" alt="" aria-hidden="true" width="18" height="18" />
+            </span>
+            <span class="btn-text">EXPLORE THE SCENT</span>
+          </button>
+        </div>
+
+        <!-- Заголовок ZADIG&VOLTAIRE THIS IS HER! -->
+        <div class="anim-fade-in" data-node-id="198:2381">
+          <p class="font-barlow-condensed font-bold text-white leading-none whitespace-nowrap
+                    text-[clamp(44px,7vw,128px)] mb-0">
+            ZADIG&amp;VOLTAIRE
+          </p>
+          <p class="font-barlow-condensed font-bold text-white leading-[0.88] whitespace-nowrap
+                    text-[clamp(56px,12vw,236px)] mb-0">
+            THIS IS HER!
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       ДРУГИЙ ХЕДЕР: на другій секції, при скролі прилипає
+       до верхнього хедера (top: 80px), не замінюючи його.
+       На мобільних пристроях прихований (collapse у бургер-меню)
+       data-node-id="95:848"
+  ══════════════════════════════════════════════ -->
+  <nav id="topbar-secondary"
+       class="hidden md:block sticky top-[80px] z-40 bg-white w-full border-b border-black/5"
+       aria-label="Section secondary navigation">
+    <div class="max-w-[1920px] mx-auto px-6 sm:px-12 lg:px-[72px] h-[64px] flex items-center justify-between overflow-x-auto no-scrollbar gap-4 sm:gap-8">
+      <button onclick="switchSection('discover', 0)"
+              class="nav-sec-btn font-barlow-condensed font-medium text-[16px] sm:text-[18px] leading-[24px]
+                     text-black is-active whitespace-nowrap cursor-pointer shrink-0">
+        Discover
+      </button>
+      <button onclick="switchSection('pyramid', 1)"
+              class="nav-sec-btn font-barlow-condensed font-medium text-[16px] sm:text-[18px] leading-[24px]
+                     text-zadig-grey whitespace-nowrap cursor-pointer shrink-0">
+        Olfactive pyramid
+      </button>
+      <button onclick="switchSection('reviews', 2)"
+              class="nav-sec-btn font-barlow-condensed font-medium text-[16px] sm:text-[18px] leading-[24px]
+                     text-zadig-grey whitespace-nowrap cursor-pointer shrink-0">
+        Reviews
+      </button>
+      <button onclick="switchSection('buying', 3)"
+              class="nav-sec-btn font-barlow-condensed font-medium text-[16px] sm:text-[18px] leading-[24px]
+                     text-zadig-grey whitespace-nowrap cursor-pointer shrink-0">
+        Buy now
+      </button>
+    </div>
+  </nav>
+
+
+  <!-- ══════════════════════════════════════════════
+       СЕКЦІЯ 2: DISCOVER THE FRAGRANCE
+       data-node-id="42:140"
+       Відступ від хедера скориговано удвічі, правий край фото вирівняний з контентом
+  ══════════════════════════════════════════════ -->
+  <section id="discover"
+           class="relative w-full min-h-screen bg-white overflow-hidden scroll-mt-[80px] pt-[85px] lg:pt-[90px] pb-[60px] lg:pb-[80px] px-6 sm:px-12 lg:px-[72px] flex items-center"
+           data-node-id="42:140">
+
+    <!-- flex-stretch: ліва колонка розтягується до висоти фото; кнопки завжди по низу -->
+    <div class="max-w-[1920px] mx-auto w-full flex flex-col lg:flex-row lg:items-stretch justify-between gap-[48px] lg:gap-[64px]">
+
+      <!-- Ліва колонка: justify-between → заголовок+текст зверху, кнопки по низу -->
+      <div class="flex flex-col justify-between w-full self-stretch">
+
+        <!-- Заголовок + тексти з гармонійним відступом -->
+        <div class="flex flex-col gap-[48px]" data-node-id="328:887">
+
+          <!-- DISCOVER / THE FRAGRANCE -->
+          <div class="anim-fade-in font-barlow-condensed font-bold text-black text-[clamp(44px,4.5vw,76px)] leading-tight whitespace-nowrap"
+               data-node-id="92:756">
+            <p class="mb-0">DISCOVER</p>
+            <p class="mb-0">THE FRAGRANCE</p>
+          </div>
+
+          <!-- Два текстових блоки: 16px, на планшеті один під одним, на десктопі поруч (356px та 390px, node 328:886) -->
+          <div class="anim-stagger-parent flex flex-col xl:flex-row gap-[24px] sm:gap-[32px] xl:gap-[57px] items-start max-w-[803px]" data-node-id="328:886">
+            <p class="font-barlow font-medium text-black text-[16px] leading-relaxed w-full max-w-[356px] mb-0"
+               data-node-id="43:522">
+              Inspired by Parisian freedom and a rebellious rock spirit, this scent celebrates individuality without compromise. Confident, unexpected, and undeniably sensual.
+            </p>
+            <p class="font-barlow font-medium text-black text-[16px] leading-relaxed w-full max-w-[390px] mb-0"
+               data-node-id="44:523">
+              Sensual, daring, and effortlessly cool — it's more than a fragrance, it's an attitude. A signature scent for the modern woman who owns her desires, follows her instincts, and leaves her own unmistakable mark.
+            </p>
+          </div>
+        </div>
+
+        <!-- CTA кнопки: вирівняні по низу контейнера фотографії -->
+        <div class="flex flex-wrap gap-[28px] sm:gap-[36px] items-center mt-[40px] lg:mt-0">
+          <!-- BUY PERFUME (веде на buy.html) -->
+          <a href="buy.html" class="btn-link text-black">
+            <span class="btn-arrow">
+              <img src="assets/icon-arrow-black.svg" alt="" aria-hidden="true" width="18" height="18" />
+            </span>
+            <span class="btn-text">BUY PERFUME</span>
+          </a>
+          <!-- EXPLORE THE SCENT (веде на останню секцію — buy now) -->
+          <button onclick="document.getElementById('buying').scrollIntoView({behavior:'smooth'})"
+                  class="btn-link text-black">
+            <span class="btn-arrow">
+              <img src="assets/icon-arrow-black.svg" alt="" aria-hidden="true" width="18" height="18" />
+            </span>
+            <span class="btn-text">EXPLORE THE SCENT</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Права колонка: фото 'photo container product' — на телефоні та планшеті по лівому краю, на десктопі праворуч -->
+      <div class="relative shrink-0 w-full lg:w-[716px] lg:max-w-[716px] h-[380px] sm:h-[520px] lg:h-[780px] overflow-hidden flex items-end justify-start lg:justify-end"
+           data-node-id="42:318">
+        <img
+          src="assets/photo container product.jpg"
+          alt="Zadig&Voltaire This Is Her! perfume bottle"
+          class="w-full h-full object-contain object-left-bottom lg:object-right-bottom"
+        />
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       СЕКЦІЯ 3: OLFACTIVE PYRAMID
+       data-node-id="46:543"
+       Відступ від хедера скориговано удвічі, текст 16px, вирівняно по верху
+  ══════════════════════════════════════════════ -->
+  <section id="pyramid"
+           class="relative w-full min-h-screen bg-white overflow-hidden scroll-mt-[80px] pt-[85px] lg:pt-[90px] pb-[60px] lg:pb-[80px] px-6 sm:px-12 lg:px-[72px] flex flex-col justify-center gap-[48px] lg:gap-[64px]"
+           data-node-id="46:543">
+
+    <!-- Заголовок секції + опис: вирівняні по верхньому краю (items-start) -->
+    <div class="flex flex-wrap lg:flex-nowrap gap-[36px] lg:gap-[120px] items-start justify-between" data-node-id="328:884">
+      <p class="anim-fade-in font-barlow-condensed font-bold text-black text-[clamp(40px,4vw,76px)] whitespace-nowrap leading-none mb-0 pt-1"
+         data-node-id="92:758">
+        OLFACTIVE PYRAMID
+      </p>
+
+      <!-- Два текстових блоки: вирівняні по верху із заголовком, текст 16px -->
+      <div class="anim-stagger-parent flex flex-wrap sm:flex-nowrap gap-[24px] sm:gap-[40px] items-start">
+        <p class="font-barlow font-medium text-black text-[16px] leading-relaxed max-w-[396px] mb-0"
+           data-node-id="80:301">
+          The fragrance opens with a vibrant spark of pink pepper and delicate white florals, transitioning into a cozy gourmand heart of creamy chestnut and sweet vanilla.
+        </p>
+        <p class="font-barlow font-medium text-black text-[16px] leading-relaxed max-w-[343px] mb-0"
+           data-node-id="80:298">
+          It settles into a sophisticated, long-lasting trail of smooth sandalwood and cashmere wood that melts perfectly into the skin.
+        </p>
+      </div>
+    </div>
+
+    <!-- 3 карточки нот: інтерактивний акордеон на hover -->
+    <div id="pyramid-cards-container" class="flex gap-[20px] items-start w-full overflow-hidden" data-node-id="124:1534">
+
+      <!-- TOP NOTES — фото з третього контейнеру (дерево/base notes) -->
+      <div class="pyramid-card is-expanded flex flex-col gap-[24px] cursor-pointer" data-node-id="I124:1534;124:1501">
+        <div class="card-img-wrap relative overflow-hidden h-[397px] w-full">
+          <img src="assets/base-notes.jpeg"
+               alt="Top notes — Pink Pepper, Jasmine Sambac, Silkwood Blossom"
+               class="anim-parallax-bg w-full h-full object-cover"
+          />
+        </div>
+        <div class="font-barlow text-black text-[16px] leading-normal" data-node-id="I124:1534;124:1503">
+          <p class="font-semibold mb-1">TOP NOTES</p>
+          <p class="font-medium text-zadig-grey">Pink Pepper, Jasmine Sambac, Silkwood Blossom.</p>
+        </div>
+      </div>
+
+      <!-- HEART NOTES — листя -->
+      <div class="pyramid-card flex flex-col gap-[24px] cursor-pointer" data-node-id="I124:1534;124:1504">
+        <div class="card-img-wrap relative overflow-hidden h-[397px] w-full">
+          <img src="assets/heart-notes.jpeg"
+               alt="Heart notes — Whipped Cream, Chestnut, Vanilla"
+               class="anim-parallax-bg w-full h-full object-cover"
+          />
+        </div>
+        <div class="font-barlow text-black text-[16px] leading-normal" data-node-id="I124:1534;124:1506">
+          <p class="font-semibold mb-1">HEART NOTES</p>
+          <p class="font-medium text-zadig-grey">Whipped Cream, Chestnut, Vanilla.</p>
+        </div>
+      </div>
+
+      <!-- BASE NOTES — фото, що раніше було у photo container -->
+      <div class="pyramid-card flex flex-col gap-[24px] cursor-pointer" data-node-id="I124:1534;124:1507">
+        <div class="card-img-wrap relative overflow-hidden h-[397px] w-full">
+          <img src="assets/photo-section.jpeg"
+               alt="Base notes — Sandalwood, Cashmere Wood"
+               class="anim-parallax-bg w-full h-full object-cover"
+          />
+        </div>
+        <div class="font-barlow text-black text-[16px] leading-normal" data-node-id="I124:1534;124:1509">
+          <p class="font-semibold mb-1">BASE NOTES</p>
+          <p class="font-medium text-zadig-grey">Sandalwood, Cashmere Wood.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       СЕКЦІЯ 4: PHOTO CONTAINER SECTION (Слайдшоу)
+       data-node-id="327:433" | h: 420px
+       4 фото: slideshow-1..4.jpg без індикаторів
+  ══════════════════════════════════════════════ -->
+  <section class="relative w-full h-[360px] sm:h-[420px] overflow-hidden" data-node-id="327:433">
+
+    <!-- Контейнер слайдшоу -->
+    <div id="photo-slideshow" class="absolute inset-0">
+      <!-- Слайд 1 -->
+      <div class="slide absolute inset-0 opacity-100 transition-opacity duration-1000 ease-in-out">
+        <img src="assets/slideshow-1.jpg" alt="" class="w-full h-full object-cover object-center pointer-events-none" />
+      </div>
+      <!-- Слайд 2 -->
+      <div class="slide absolute inset-0 opacity-0 transition-opacity duration-1000 ease-in-out">
+        <img src="assets/slideshow-2.jpg" alt="" class="w-full h-full object-cover object-center pointer-events-none" />
+      </div>
+      <!-- Слайд 3 -->
+      <div class="slide absolute inset-0 opacity-0 transition-opacity duration-1000 ease-in-out">
+        <img src="assets/slideshow-3.jpg" alt="" class="w-full h-full object-cover object-center pointer-events-none" />
+      </div>
+      <!-- Слайд 4 -->
+      <div class="slide absolute inset-0 opacity-0 transition-opacity duration-1000 ease-in-out">
+        <img src="assets/slideshow-4.jpg" alt="" class="w-full h-full object-cover object-center pointer-events-none" />
+      </div>
+    </div>
+
+    <!-- Кнопка BUY PERFUME (права нижня) — уніфікована конструкція зі стрілкою ліворуч -->
+    <div class="absolute bottom-[36px] sm:bottom-[48px] right-6 sm:right-12 lg:right-[72px] z-10">
+      <a href="buy.html" class="anim-fade-in btn-link text-white">
+        <span class="btn-arrow">
+          <img src="assets/icon-arrow-white.svg" alt="" aria-hidden="true" width="18" height="18" />
+        </span>
+        <span class="btn-text">BUY PERFUME</span>
+      </a>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       СЕКЦІЯ 5: REVIEWS
+       data-node-id="83:354"
+       Відступ зменшено удвічі, заголовок, опис та кнопку піднято на 15% від відгуків
+  ══════════════════════════════════════════════ -->
+  <section id="reviews"
+           class="relative w-full min-h-screen bg-white overflow-hidden scroll-mt-[80px] pt-[85px] lg:pt-[90px] pb-[60px] lg:pb-[80px] px-6 sm:px-12 lg:px-[72px] flex flex-col justify-center gap-[56px] lg:gap-[74px]"
+           data-node-id="83:354">
+
+    <!-- Заголовок, опис та кнопка в один ряд із вирівнюванням по верху (items-start) -->
+    <div class="flex flex-col lg:flex-row items-start justify-between gap-[32px] lg:gap-[40px] w-full" data-node-id="328:882">
+
+      <!-- REVIEWS -->
+      <p class="anim-fade-in font-barlow-condensed font-bold text-black text-[clamp(44px,5vw,76px)] whitespace-nowrap leading-none mb-0 pt-1 shrink-0"
+         data-node-id="92:763">
+        REVIEWS
+      </p>
+
+      <!-- Два текстових блоки в один ряд із заголовком (16px) -->
+      <div class="anim-stagger-parent flex flex-wrap sm:flex-nowrap gap-[24px] sm:gap-[40px] items-start text-[16px] text-black font-barlow font-medium leading-relaxed max-w-[800px]" data-node-id="203:2420">
+        <div class="max-w-[343px]" data-node-id="83:420">
+          <p class="mb-0">These expert perspectives capture the sophisticated balance of texture, warmth, and rebellion that defines our signature scent.</p>
+        </div>
+        <div class="max-w-[424px]" data-node-id="83:437">
+          <p class="mb-0">Explore how leading voices in the fragrance world experience the unique layers of <span class="font-barlow-condensed font-semibold">Zadig &amp; Voltaire This Is Her!</span></p>
+        </div>
+      </div>
+
+      <!-- BUY PERFUME button праворуч — уніфікована конструкція зі стрілкою ліворуч (веде на buy.html) -->
+      <a href="buy.html" class="anim-fade-in btn-link text-black shrink-0 pt-1">
+        <span class="btn-arrow">
+          <img src="assets/icon-arrow-black.svg" alt="" aria-hidden="true" width="18" height="18" />
+        </span>
+        <span class="btn-text">BUY PERFUME</span>
+      </a>
+    </div>
+
+    <!-- 3 карточки відгуків: точні розміри та відступи як у макеті (w-[477px], text-[28px], text-[16px]) -->
+    <div class="anim-stagger-parent flex flex-col lg:flex-row items-stretch justify-between gap-[36px] xl:gap-[48px] w-full" data-node-id="83:463">
+
+      <!-- Відгук 1 -->
+      <div class="flex flex-col justify-between p-[8px] w-full lg:w-[477px] max-w-[477px] min-h-[320px] gap-[36px] lg:gap-[42px]" data-node-id="122:1413">
+        <div class="flex flex-col gap-[20px]">
+          <div class="font-barlow italic font-semibold text-black text-[26px] lg:text-[28px] leading-snug"
+               data-node-id="I122:1413;122:1404">
+            <p class="mb-0">"A rebellious cloud of whipped cream and chestnut wood"</p>
+          </div>
+          <div class="font-barlow italic font-medium text-black text-[16px] leading-relaxed"
+               data-node-id="I122:1413;122:1405">
+            <p class="mb-0">“This fragrance completely redefines modern gourmand notes by stripping away excessive sweetness and replacing it with a textured, woody edge. The heart reveals a striking balance of fluffy whipped cream and warm chestnut, anchored by a smoky, resinous sandalwood drydown that feels effortlessly chic and rock-and-roll.”</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-[20px] lg:gap-[24px] w-full pt-[12px]">
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between text-black text-[16px] gap-2">
+            <p class="font-barlow font-semibold mb-0">Elena Vosnaki</p>
+            <p class="font-barlow font-medium text-black sm:text-right mb-0">Fragrance Critic &amp; Historian</p>
+          </div>
+          <img src="assets/divider-line.svg" alt="" aria-hidden="true" class="block w-full h-px object-cover" />
+        </div>
+      </div>
+
+      <!-- Відгук 2 -->
+      <div class="flex flex-col justify-between p-[8px] w-full lg:w-[477px] max-w-[477px] min-h-[320px] gap-[36px] lg:gap-[42px]" data-node-id="122:1423">
+        <div class="flex flex-col gap-[20px]">
+          <p class="font-barlow italic font-semibold text-black text-[26px] lg:text-[28px] leading-snug mb-0"
+             data-node-id="I122:1423;122:1404">
+            "An addictive collision of Parisian chic and raw texture"
+          </p>
+          <div class="font-barlow italic font-medium text-black text-[16px] leading-relaxed"
+               data-node-id="I122:1423;122:1405">
+            <p class="mb-0">“Zadig &amp; Voltaire This Is Her! captures a distinct attitude through scent, blending tactile warmth with an addictive, milky-sweet chestnut accord. It opens with a crisp, modern bite before melting into a luxurious, skin-hugging trail of sandalwood and vanilla that lingers with incredible depth.”</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-[20px] lg:gap-[24px] w-full pt-[12px]">
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between text-black text-[16px] gap-2">
+            <p class="font-barlow font-semibold mb-0">Saskia Wilson-Brown</p>
+            <p class="font-barlow font-medium text-black sm:text-right mb-0">Fragrance Curator &amp; Founder</p>
+          </div>
+          <img src="assets/divider-line.svg" alt="" aria-hidden="true" class="block w-full h-px object-cover" />
+        </div>
+      </div>
+
+      <!-- Відгук 3 -->
+      <div class="flex flex-col justify-between p-[8px] w-full lg:w-[477px] max-w-[477px] min-h-[320px] gap-[36px] lg:gap-[42px]" data-node-id="122:1432">
+        <div class="flex flex-col gap-[20px]">
+          <div class="font-barlow italic font-semibold text-black text-[26px] lg:text-[28px] leading-snug"
+               data-node-id="I122:1432;122:1404">
+            <p class="mb-0">"Pure tactile luxury captured in a bottle"</p>
+          </div>
+          <div class="font-barlow italic font-medium text-black text-[16px] leading-relaxed"
+               data-node-id="I122:1432;122:1405">
+            <p class="mb-0">“Working with notes like sandalwood and chestnut always demands a careful hand to balance richness and wearability, and this composition masters it brilliantly. It feels physical and grounding—reminiscent of rich autumn bark and smooth cream—offering an edgy yet sophisticated signature for anyone who loves deep woody tones.”</p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-[20px] lg:gap-[24px] w-full pt-[12px]">
+          <div class="flex flex-wrap sm:flex-nowrap items-center justify-between text-black text-[16px] gap-2">
+            <p class="font-barlow font-semibold mb-0">Chandler Burr</p>
+            <p class="font-barlow font-medium text-black sm:text-right mb-0">Fragrance Critic &amp; Author</p>
+          </div>
+          <img src="assets/divider-line.svg" alt="" aria-hidden="true" class="block w-full h-px object-cover" />
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       СЕКЦІЯ 6: BUYING / EXPLORE THE SCENT (dark)
+       data-node-id="83:438"
+       Фон: #070001 + buying-bg.jpeg + gradient
+  ══════════════════════════════════════════════ -->
+  <section id="buying"
+           class="relative w-full min-h-screen overflow-hidden px-6 sm:px-12 lg:px-[72px] py-[100px] lg:py-[120px] flex items-center"
+           style="background-color: #070001;"
+           data-node-id="83:438">
+
+    <!-- Фонове зображення: на мобільному без зсуву (left-0), без чорної смуги -->
+    <div class="absolute inset-0" aria-hidden="true">
+      <img
+        src="assets/buying-bg.jpeg"
+        alt=""
+        class="anim-parallax-bg absolute h-[118%] w-full object-cover object-center lg:object-left left-0 lg:left-[15%]"
+        style="top: -8.92%;"
+      />
+      <!-- Gradient overlay: м'яке затемнення зліва без різкої межі -->
+      <div class="absolute inset-0"
+           style="background: linear-gradient(90deg, #070001 0%, rgba(7,0,1,0.4) 35%, rgba(7,0,1,0) 75%)">
+      </div>
+    </div>
+
+    <!-- Контент -->
+    <div class="relative z-10 flex flex-col gap-[40px] sm:gap-[48px] items-start max-w-[845px]">
+
+      <!-- Заголовок + тексти -->
+      <div class="flex flex-col gap-[28px] sm:gap-[36px] items-start" data-node-id="328:891">
+
+        <!-- EXPLORE THE SCENT -->
+        <p class="anim-fade-in font-barlow-condensed font-bold text-white text-[clamp(44px,4.5vw,76px)] leading-tight mb-0"
+           data-node-id="95:861">
+          EXPLORE THE SCENT
+        </p>
+
+        <!-- Два абзаци (16px) -->
+        <div class="anim-stagger-parent font-barlow font-medium text-white text-[16px] leading-relaxed max-w-[400px]"
+             data-node-id="83:450">
+          <p class="mb-4">Dive deeper into the captivating notes and raw textures that build the rebellious character of this signature fragrance.</p>
+          <p class="mb-0">Uncover the unique harmony of warm chestnut, whipped cream, and rich sandalwood that leaves an unforgettable impression.</p>
+        </div>
+      </div>
+
+      <!-- BUY PERFUME — уніфікована конструкція зі стрілкою ліворуч (веде на buy.html) -->
+      <a href="buy.html" class="anim-fade-in btn-link text-white" data-node-id="83:451">
+        <span class="btn-arrow">
+          <img src="assets/icon-arrow-white.svg" alt="" aria-hidden="true" width="18" height="18" />
+        </span>
+        <span class="btn-text">BUY PERFUME</span>
+      </a>
+    </div>
+  </section>
+
+
+  <!-- ══════════════════════════════════════════════
+       FOOTER: РОЗШИРЕНИЙ БРЕНДОВИЙ ФУТЕР
+       3 колонки: Навігація, Контакти, Соцмережі + копірайт
+  ══════════════════════════════════════════════ -->
+  <footer class="bg-zadig-black border-t border-white/10 pt-[56px] sm:pt-[72px] pb-[36px] px-6 sm:px-12 lg:px-[72px] text-zadig-grey text-[15px] font-barlow">
+    <div class="max-w-[1920px] mx-auto flex flex-col gap-[48px]">
+
+      <!-- Верхній ряд: 4 колонки (Бренд, Навігація, Контакти, Соцмережі) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[40px] lg:gap-[64px] pb-[40px] border-b border-white/10">
+
+        <!-- Колонка 1: Бренд & Маніфест -->
+        <div class="flex flex-col gap-4">
+          <p class="font-barlow-condensed font-bold text-white text-[28px] tracking-wider mb-0 leading-none">
+            ZADIG&amp;VOLTAIRE
+          </p>
+          <p class="text-zadig-grey text-[15px] leading-relaxed max-w-[300px] mb-0">
+            A rebellious spirit and effortless Parisian elegance. This Is Her! — the signature fragrance of fearless individuality.
+          </p>
+        </div>
+
+        <!-- Колонка 2: Навігація по лендингу -->
+        <div class="flex flex-col gap-3">
+          <p class="font-barlow-condensed font-semibold text-white text-[17px] uppercase tracking-wider mb-1">
+            Navigation
+          </p>
+          <a href="#discover" class="hover:text-white transition-colors cursor-pointer">Discover The Fragrance</a>
+          <a href="#pyramid" class="hover:text-white transition-colors cursor-pointer">Olfactive Pyramid</a>
+          <a href="#reviews" class="hover:text-white transition-colors cursor-pointer">Fragrance Reviews</a>
+          <a href="#buying" class="hover:text-white transition-colors cursor-pointer">Explore The Scent</a>
+          <a href="buy.html" class="text-white font-medium hover:underline transition-all">Buy Perfume (30 ml)</a>
+        </div>
+
+        <!-- Колонка 3: Контакти & Бутики -->
+        <div class="flex flex-col gap-3">
+          <p class="font-barlow-condensed font-semibold text-white text-[17px] uppercase tracking-wider mb-1">
+            Contacts &amp; Flagship
+          </p>
+          <p class="mb-0 text-white font-medium">Paris Flagship Boutique</p>
+          <p class="mb-0 text-zadig-grey">20 Rue Cambon, 75001 Paris, France</p>
+          <a href="mailto:press@zadig-et-voltaire.com" class="hover:text-white transition-colors">press@zadig-et-voltaire.com</a>
+          <a href="tel:+33142218920" class="hover:text-white transition-colors">+33 (0)1 42 21 89 20</a>
+        </div>
+
+        <!-- Колонка 4: Соцмережі -->
+        <div class="flex flex-col gap-3">
+          <p class="font-barlow-condensed font-semibold text-white text-[17px] uppercase tracking-wider mb-1">
+            Follow Us
+          </p>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            Instagram
+          </a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            TikTok
+          </a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            YouTube
+          </a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            Facebook
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Нижній рядок: копірайт та юридичні посилання -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-zadig-grey/80">
+        <p class="mb-0">© 2026 ZADIG&amp;VOLTAIRE. ALL RIGHTS RESERVED.</p>
+        <div class="flex flex-wrap gap-6 sm:gap-8">
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">Privacy Policy</a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">Terms of Service</a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">Cookies Settings</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+
+  <!-- ═══════════════════════════════════════════════════════════
+       GSAP АНІМАЦІЇ ТА ІНТЕРАКТИВНІ СКРИПТИ
+  ═══════════════════════════════════════════════════════════════ -->
+  <script>
+    /* ── Реєстрація ScrollTrigger ── */
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ════════════════════════════════════════════
+       1. FADE-IN ПРИ СКРОЛІ (виключено #hero для усунення дьоргання)
+    ════════════════════════════════════════════ */
+    gsap.utils.toArray('section:not(#hero) .anim-fade-in, footer .anim-fade-in').forEach(function(el) {
+      gsap.fromTo(el,
+        { opacity: 0, y: 32 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1.1,
+          ease: 'power2.out',
+          delay: parseFloat(el.style.getPropertyValue('--delay') || '0'),
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 88%',
+            toggleActions: 'play none none none',
+          }
+        }
+      );
+    });
+
+    /* ════════════════════════════════════════════
+       2. STAGGER FADE-IN ДЛЯ ГРУП
+    ════════════════════════════════════════════ */
+    gsap.utils.toArray('.anim-stagger-parent').forEach(function(container) {
+      gsap.fromTo(container.children,
+        { opacity: 0, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1.0,
+          ease: 'power2.out',
+          stagger: 0.15,
+          scrollTrigger: {
+            trigger: container,
+            start: 'top 85%',
+            toggleActions: 'play none none none',
+          }
+        }
+      );
+    });
+
+    /* ════════════════════════════════════════════
+       3. PARALLAX ДЛЯ ФОНОВИХ ЗОБРАЖЕНЬ
+    ════════════════════════════════════════════ */
+    gsap.utils.toArray('.anim-parallax-bg').forEach(function(el) {
+      gsap.fromTo(el,
+        { yPercent: -4 },
+        {
+          yPercent: 4,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: el.closest('section') || el.parentElement,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.5,
+          }
+        }
+      );
+    });
+
+    /* ════════════════════════════════════════════
+       4. HERO ОДИНОЧНА ПЛАВНА АНІМАЦІЯ ПРИ ЗАВАНТАЖЕННІ
+       (без подвійного спрацьовування та дьоргання тексту)
+    ════════════════════════════════════════════ */
+    var heroTl = gsap.timeline({ delay: 0.15 });
+
+    heroTl
+      /* Логотип та навігація */
+      .fromTo('#topbar-primary .anim-fade-in',
+        { opacity: 0, y: -16 },
+        { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out', stagger: 0.08 }
+      )
+      /* Верхній текст-опис */
+      .fromTo('#hero .anim-fade-in[data-node-id="198:2385"]',
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' },
+        '-=0.35'
+      )
+      /* CTA кнопки */
+      .fromTo('#hero .anim-fade-in.flex',
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' },
+        '-=0.45'
+      )
+      /* Заголовок ZADIG&VOLTAIRE THIS IS HER! */
+      .fromTo('#hero .anim-fade-in[data-node-id="198:2381"]',
+        { opacity: 0, y: 32 },
+        { opacity: 1, y: 0, duration: 1.0, ease: 'power2.out' },
+        '-=0.55'
+      );
+
+    /* ════════════════════════════════════════════
+       5. ДРУГИЙ ХЕДЕР: СКРОЛ-СПАЙ ТА ПІДСВІЧУВАННЯ
+    ════════════════════════════════════════════ */
+    var sections = ['discover', 'pyramid', 'reviews', 'buying'];
+    var navButtons = document.querySelectorAll('.nav-sec-btn');
+
+    function switchSection(sectionId, index) {
+      var target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+        highlightNavBtn(index);
+      }
+    }
+
+    function highlightNavBtn(activeIndex) {
+      navButtons.forEach(function(btn, i) {
+        if (i === activeIndex) {
+          btn.classList.add('is-active');
+          btn.style.color = '#000';
+          btn.style.opacity = '1';
+        } else {
+          btn.classList.remove('is-active');
+          btn.style.color = '#757474';
+          btn.style.opacity = '0.85';
+        }
+      });
+    }
+
+    sections.forEach(function(id, index) {
+      ScrollTrigger.create({
+        trigger: '#' + id,
+        start: 'top 50%',
+        end: 'bottom 50%',
+        onEnter: function() { highlightNavBtn(index); },
+        onEnterBack: function() { highlightNavBtn(index); },
+      });
+    });
+
+    /* ════════════════════════════════════════════
+       6. OLFACTIVE PYRAMID АКОРДЕОН НА ХОВЕР
+    ════════════════════════════════════════════ */
+    var pyramidCards = document.querySelectorAll('.pyramid-card');
+    var pyramidContainer = document.getElementById('pyramid-cards-container');
+
+    pyramidCards.forEach(function(card) {
+      card.addEventListener('mouseenter', function() {
+        pyramidCards.forEach(function(c) { c.classList.remove('is-expanded'); });
+        card.classList.add('is-expanded');
+      });
+    });
+
+    if (pyramidContainer) {
+      pyramidContainer.addEventListener('mouseleave', function() {
+        pyramidCards.forEach(function(c, i) {
+          if (i === 0) c.classList.add('is-expanded');
+          else c.classList.remove('is-expanded');
+        });
+      });
+    }
+
+    /* ════════════════════════════════════════════
+       7. PHOTO CONTAINER СЛАЙДШОУ (4 ФОТО)
+    ════════════════════════════════════════════ */
+    var currentSlide = 0;
+    var slides = document.querySelectorAll('#photo-slideshow .slide');
+
+    function setSlide(index) {
+      if (!slides.length) return;
+      currentSlide = index;
+      slides.forEach(function(s, i) {
+        s.style.opacity = i === currentSlide ? '1' : '0';
+      });
+    }
+
+    if (slides.length > 1) {
+      setInterval(function() {
+        var next = (currentSlide + 1) % slides.length;
+        setSlide(next);
+      }, 4000);
+    }
+
+    /* ════════════════════════════════════════════
+       8. МОБІЛЬНЕ МЕНЮ (DRAWER) ТА ТОСТ
+    ════════════════════════════════════════════ */
+    function openDrawer() {
+      var drawer = document.getElementById('mobile-drawer');
+      var backdrop = document.getElementById('mobile-drawer-backdrop');
+      if (drawer && backdrop) {
+        backdrop.classList.remove('opacity-0', 'pointer-events-none');
+        backdrop.classList.add('opacity-100');
+        drawer.classList.remove('translate-x-full');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeDrawer() {
+      var drawer = document.getElementById('mobile-drawer');
+      var backdrop = document.getElementById('mobile-drawer-backdrop');
+      if (drawer && backdrop) {
+        backdrop.classList.add('opacity-0', 'pointer-events-none');
+        backdrop.classList.remove('opacity-100');
+        drawer.classList.add('translate-x-full');
+        document.body.style.overflow = '';
+      }
+    }
+
+    function scrollToSection(id) {
+      closeDrawer();
+      setTimeout(function() {
+        var el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 300);
+    }
+
+    function showToast(msg) {
+      var toast = document.getElementById('toast-notification');
+      var msgEl = document.getElementById('toast-message');
+      if (!toast) return;
+      if (msg && msgEl) msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(function() {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    /* ════════════════════════════════════════════
+       9. ПЕРЕНЕСЕННЯ ОДИНИЧНИХ ВИСЯЧИХ СИМВОЛІВ
+       Запобігання висячим буквам у кінці рядків
+    ════════════════════════════════════════════ */
+    function fixOrphanWords() {
+      var els = document.querySelectorAll('p, h1, h2, .font-barlow, .font-barlow-condensed');
+      els.forEach(function(el) {
+        // Якщо всередині немає складних вкладених тегів, замінюємо пробіли після 1-буквених слів
+        if (el.children.length === 0) {
+          el.innerHTML = el.innerHTML.replace(/(?<=\s|^)([a-zA-Zа-яА-ЯіїєґІЇЄҐ0-9&])\s+/g, '$1&nbsp;');
+        }
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', fixOrphanWords);
+  </script>
+
+</body>
+</html>

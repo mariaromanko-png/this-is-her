@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZADIG&amp;VOLTAIRE — CHECKOUT</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Barlow + Barlow Semi Condensed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'barlow': ['Barlow', 'sans-serif'],
+            'barlow-condensed': ['Barlow Semi Condensed', 'sans-serif'],
+          },
+          colors: {
+            'zadig-black':  '#070001',
+            'zadig-grey':   '#757474',
+            'zadig-white':  '#FFFFFF',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+      color: #000;
+    }
+
+    p, h1, h2, h3, span, a {
+      text-wrap: pretty;
+    }
+
+    /* Minimal underline input style matching Figma */
+    .zadig-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #000;
+      padding: 8px 0 12px 0;
+      font-family: 'Barlow', sans-serif;
+      font-weight: 500;
+      font-size: 16px;
+      color: #000;
+      border-radius: 0;
+      transition: border-color 0.3s ease;
+    }
+    .zadig-input::placeholder {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      color: #757474;
+      letter-spacing: 0.02em;
+    }
+    .zadig-input:focus {
+      outline: none;
+      border-bottom-color: #000;
+      box-shadow: 0 1px 0 0 #000;
+    }
+
+    .shipping-tab.active {
+      color: #000;
+    }
+    .shipping-tab.active .shipping-title {
+      color: #000;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="bg-white min-h-screen flex flex-col justify-between">
+
+  <!-- ══════════════════════════════════════════════
+       TOP BAR (Figma node 203:2424)
+  ══════════════════════════════════════════════ -->
+  <header class="w-full h-[80px] bg-white border-b border-black/5 px-6 sm:px-12 lg:px-[72px] flex items-center justify-between sticky top-0 z-50">
+    <!-- Logo -->
+    <a href="index.html" class="block shrink-0">
+      <img src="assets/logo.svg" alt="ZADIG&amp;VOLTAIRE" width="200" height="28" class="block object-contain" />
+    </a>
+
+    <!-- Navigation links -->
+    <nav class="flex items-center gap-6 sm:gap-12 lg:gap-[72px]" aria-label="Checkout navigation">
+      <div class="hidden sm:flex items-center gap-6 sm:gap-12 lg:gap-[72px]">
+        <a href="index.html" class="font-barlow-condensed font-medium text-[16px] leading-[24px] text-zadig-grey hover:text-black transition-colors">
+          Main page
+        </a>
+        <a href="#" class="font-barlow-condensed font-medium text-[16px] leading-[24px] text-zadig-grey hover:text-black transition-colors">
+          Follow us
+        </a>
+        <a href="#" class="font-barlow-condensed font-medium text-[16px] leading-[24px] text-zadig-grey hover:text-black transition-colors">
+          About
+        </a>
+      </div>
+    </nav>
+  </header>
+
+
+  <!-- ══════════════════════════════════════════════
+       MAIN CHECKOUT SECTION (Figma node 203:2422)
+  ══════════════════════════════════════════════ -->
+  <main class="flex-grow max-w-[1920px] mx-auto w-full px-6 sm:px-12 lg:px-[72px] py-[32px] sm:py-[48px] lg:py-[64px]">
+    <div class="flex flex-col lg:flex-row items-start justify-between gap-[48px] lg:gap-[64px] xl:gap-[120px]">
+
+      <!-- ЛІВА КОЛОНКА: ORDER CHECKOUT SIDE (node 221:2949, w: 720px) -->
+      <div class="w-full lg:max-w-[720px] flex flex-col gap-[32px]">
+
+        <!-- Стрілка назад -->
+        <a href="buy.html" class="inline-flex items-center justify-center w-[25px] h-[25px] hover:opacity-60 transition-opacity cursor-pointer group" title="Back to product">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-transform group-hover:-translate-x-1">
+            <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+
+        <!-- ЗАГОЛОВОК СЕКЦІЇ -->
+        <h1 class="font-barlow-condensed font-bold text-black text-[clamp(48px,6vw,90px)] leading-none uppercase tracking-tight mb-2 sm:mb-4">
+          CHECKOUT
+        </h1>
+
+        <!-- ФОРМА ЗАМОВЛЕННЯ -->
+        <form id="checkout-form" class="flex flex-col gap-[48px] sm:gap-[64px] w-full" onsubmit="event.preventDefault(); window.location.href='success.html';">
+
+          <!-- 1. PERSONAL INFORMATION -->
+          <div class="flex flex-col gap-[28px] sm:gap-[36px] w-full" data-node-id="213:2511">
+            <h2 class="font-barlow font-semibold text-black text-[20px] sm:text-[24px] uppercase tracking-wide mb-0">
+              PERSONAL INFORMATION
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-[32px] sm:gap-[48px] w-full">
+              <div>
+                <input type="email" id="email" required placeholder="EMAIL" class="zadig-input" />
+              </div>
+              <div>
+                <input type="tel" id="phone" required placeholder="PHONE" class="zadig-input" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. SHIPPING INFORMATION -->
+          <div class="flex flex-col gap-[28px] sm:gap-[36px] w-full" data-node-id="213:2512">
+            <h2 class="font-barlow font-semibold text-black text-[20px] sm:text-[24px] uppercase tracking-wide mb-0">
+              SHIPPING INFORMATION
+            </h2>
+
+            <!-- First Name / Last Name -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-[32px] sm:gap-[48px] w-full">
+              <div>
+                <input type="text" id="firstName" required placeholder="FIRST NAME" class="zadig-input" />
+              </div>
+              <div>
+                <input type="text" id="lastName" required placeholder="LAST NAME" class="zadig-input" />
+              </div>
+            </div>
+
+            <!-- Country / City / Post Code -->
+            <div class="grid grid-cols-1 md:grid-cols-6 gap-[24px] sm:gap-[32px] w-full">
+              <div class="md:col-span-3">
+                <input type="text" id="country" required placeholder="COUNTRY" class="zadig-input" />
+              </div>
+              <div class="md:col-span-2">
+                <input type="text" id="city" required placeholder="CITY" class="zadig-input" />
+              </div>
+              <div class="md:col-span-1">
+                <input type="text" id="postCode" required placeholder="POST CODE" class="zadig-input" />
+              </div>
+            </div>
+
+            <!-- Address -->
+            <div class="w-full">
+              <input type="text" id="address" required placeholder="ADRESS" class="zadig-input" />
+            </div>
+          </div>
+
+          <!-- 3. SHIPPING METHOD -->
+          <div class="flex flex-col gap-[20px] sm:gap-[24px] w-full" data-node-id="213:2601">
+            <h2 class="font-barlow font-semibold text-black text-[20px] sm:text-[24px] uppercase tracking-wide mb-0">
+              SHIPPING METHOD
+            </h2>
+            <div class="flex flex-wrap items-center gap-[36px] sm:gap-[64px]">
+              <label class="cursor-pointer flex flex-col gap-[4px] shipping-tab active">
+                <input type="radio" name="shipping_method" value="standard" checked class="sr-only" />
+                <span class="font-barlow font-semibold text-[16px] text-black">STANDART SHIPPING</span>
+                <span class="font-barlow font-medium text-[16px] text-[#757474]">3-5 days</span>
+              </label>
+              <label class="cursor-pointer flex flex-col gap-[4px] shipping-tab opacity-60 hover:opacity-100 transition-opacity">
+                <input type="radio" name="shipping_method" value="post" class="sr-only" />
+                <span class="font-barlow font-semibold text-[16px] text-[#757474]">POST OFFICE</span>
+                <span class="font-barlow font-medium text-[16px] text-[#757474]">1-3 days</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 4. PAYMENT -->
+          <div class="flex flex-col gap-[28px] sm:gap-[36px] w-full" data-node-id="213:2602">
+            <h2 class="font-barlow font-semibold text-black text-[20px] sm:text-[24px] uppercase tracking-wide mb-0">
+              PAYMENT
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-[32px] sm:gap-[48px] w-full">
+              <div>
+                <input type="text" id="cardNumber" required placeholder="CARD NUMBER" maxlength="19" class="zadig-input" />
+              </div>
+              <div>
+                <input type="text" id="nameOfCard" required placeholder="NAME OF CARD" class="zadig-input" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-[32px] sm:gap-[48px] w-full">
+              <div>
+                <input type="text" id="expDate" required placeholder="MONTH / YEAR" maxlength="5" class="zadig-input" />
+              </div>
+              <div class="max-w-[160px]">
+                <input type="text" id="cvc" required placeholder="CVC" maxlength="4" class="zadig-input" />
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+
+
+      <!-- ПРАВА КОЛОНКА: CHECKOUT FINAL RESUME SECTION (node 221:3107, w: 633px / 691px) -->
+      <div class="w-full lg:w-[691px] lg:max-w-[691px] flex flex-col justify-between gap-[40px] lg:gap-[48px] pt-[20px] lg:pt-[56px] self-stretch" data-node-id="221:3107">
+
+        <div class="flex flex-col gap-[40px] sm:gap-[48px] w-full" data-node-id="221:3106">
+
+          <!-- КАРТКА ТОВАРУ У КОШИКУ (node 221:2922) — flex stretch: фото = висота item info -->
+          <div class="flex flex-col sm:flex-row gap-[24px] sm:gap-[31px] items-stretch w-full" data-node-id="221:2922">
+            <!-- Зображення товару: висота автоматично = висоті сусіднього item info через stretch -->
+            <div class="w-full max-w-[291px] sm:w-[291px] min-h-[200px] shrink-0 overflow-hidden flex items-center justify-center" data-node-id="203:2423">
+              <img
+                src="assets/CART PRODUCT.jpeg"
+                alt="Zadig &amp; Voltaire This Is Her!"
+                class="w-full h-full object-contain"
+              />
+            </div>
+
+            <!-- Інформація про товар (node 221:2921) — розтягується до висоти фото через stretch -->
+            <div class="flex flex-col justify-between self-stretch py-1 w-full sm:w-[149px]" data-name="item info">
+              <div class="flex flex-col gap-[8px]" data-node-id="213:2686">
+                <p class="font-barlow font-semibold text-black text-[24px] leading-tight mb-0" data-node-id="213:2684">
+                  THIS IS HER!
+                </p>
+                <p class="font-barlow font-semibold text-[#757474] text-[18px] leading-tight mb-0" data-node-id="213:2685">
+                  Eau de parfum
+                </p>
+                <p class="font-barlow font-medium text-[#757474] text-[16px] leading-tight mb-0" data-node-id="213:2688">
+                  30 ml
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-[8px]" data-node-id="221:2692">
+                <p class="font-barlow font-medium text-[#757474] text-[16px] leading-tight mb-0" data-node-id="221:2690">
+                  <span class="font-semibold">QUANTITY:</span>
+                  <span id="order-qty" class="font-semibold text-black ml-1">1</span>
+                </p>
+                <p id="order-item-price" class="font-barlow-condensed font-semibold text-black text-[20px] leading-tight mb-0" data-node-id="221:2691">
+                  €55.00
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Лінія роздільник -->
+          <div class="w-full h-px bg-black" data-node-id="221:2923"></div>
+
+          <!-- СПИСОК ПІДСУМКУ (node 221:3100, w: 633px) -->
+          <div class="flex flex-col gap-[19px] w-full max-w-[633px] text-[20px] font-barlow text-black" data-node-id="221:3100">
+            <div class="flex items-center justify-between w-full" data-node-id="221:2961">
+              <span class="font-semibold">SUBTOTAL</span>
+              <span id="order-subtotal" class="font-barlow-condensed font-semibold whitespace-nowrap">€55.00</span>
+            </div>
+            <div class="flex items-center justify-between w-full" data-node-id="221:2962">
+              <span class="font-semibold">DISCOUNT</span>
+              <span class="font-barlow-condensed font-semibold whitespace-nowrap">€0.00</span>
+            </div>
+            <div class="flex items-center justify-between w-full" data-node-id="221:2965">
+              <span class="font-semibold">SHIPPING</span>
+              <span id="order-shipping" class="font-barlow-condensed font-semibold whitespace-nowrap">€5.00</span>
+            </div>
+          </div>
+
+          <!-- Лінія роздільник -->
+          <div class="w-full h-px bg-black" data-node-id="221:3101"></div>
+
+          <!-- ЗАГАЛЬНА СУМА (node 221:3103, w: 633px) -->
+          <div class="flex items-center justify-between w-full max-w-[633px] text-[24px] font-barlow text-black whitespace-nowrap" data-node-id="221:3103">
+            <span class="font-semibold" data-node-id="221:3104">TOTAL AMOUNT</span>
+            <span id="order-total" class="font-barlow-condensed font-semibold" data-node-id="221:3105">€60.00</span>
+          </div>
+
+        </div>
+
+        <!-- КНОПКА PLACE ORDER + ПРАВИЛА (node 213:2683, w: 428px) -->
+        <div class="flex flex-col gap-[12px] w-full max-w-[428px] pt-[16px] sm:pt-[24px]" data-node-id="213:2683">
+          <!-- PLACE ORDER кнопка: перманентно біла стрілка праворуч від тексту -->
+          <button type="submit" form="checkout-form"
+                  class="w-full bg-black text-white hover:bg-neutral-800 transition-colors h-[54px] px-[20px] py-[16px] flex items-center justify-center gap-[12px] group cursor-pointer border-none"
+                  data-node-id="213:2650">
+            <span class="font-barlow font-semibold text-[16px] tracking-wider uppercase text-white whitespace-nowrap text-left" data-node-id="I213:2650;134:1877">
+              PLACE ORDER
+            </span>
+            <span class="shrink-0 flex items-center" data-node-id="I213:2650;134:1878">
+              <img src="assets/icon-arrow-white.svg" alt="" aria-hidden="true" width="18" height="18" class="block transition-transform duration-300 group-hover:translate-x-1" />
+            </span>
+          </button>
+
+          <!-- Політика конфідеційності та оферта -->
+          <p class="font-barlow font-medium text-[12px] text-[#757474] leading-normal mb-0" data-node-id="213:2655">
+            By continuing, you agree to the <a href="#" class="underline text-[#757474] hover:text-black">Public Offer</a>, and <a href="#" class="underline text-[#757474] hover:text-black">Privacy Poicy</a>.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ══════════════════════════════════════════════
+       FOOTER: РОЗШИРЕНИЙ БРЕНДОВИЙ ФУТЕР
+  ══════════════════════════════════════════════ -->
+  <footer class="bg-zadig-black border-t border-white/10 pt-[56px] pb-[36px] px-6 sm:px-12 lg:px-[72px] text-zadig-grey text-[15px] font-barlow mt-[48px] sm:mt-[64px]">
+    <div class="max-w-[1920px] mx-auto flex flex-col gap-[48px]">
+
+      <!-- 4 колонки: Бренд, Навігація, Контакти, Соцмережі -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[40px] lg:gap-[64px] pb-[40px] border-b border-white/10">
+
+        <!-- Колонка 1: Бренд -->
+        <div class="flex flex-col gap-4">
+          <p class="font-barlow-condensed font-bold text-white text-[28px] tracking-wider mb-0 leading-none">
+            ZADIG&amp;VOLTAIRE
+          </p>
+          <p class="text-zadig-grey text-[15px] leading-relaxed max-w-[300px] mb-0">
+            A rebellious spirit and effortless Parisian elegance. This Is Her! — the signature fragrance of fearless individuality.
+          </p>
+        </div>
+
+        <!-- Колонка 2: Навігація -->
+        <div class="flex flex-col gap-3">
+          <p class="font-barlow-condensed font-semibold text-white text-[17px] uppercase tracking-wider mb-1">
+            Navigation
+          </p>
+          <a href="index.html#discover" class="hover:text-white transition-colors">Discover The Fragrance</a>
+          <a href="index.html#pyramid" class="hover:text-white transition-colors">Olfactive Pyramid</a>
+          <a href="index.html#reviews" class="hover:text-white transition-colors">Fragrance Reviews</a>
+          <a href="index.html#buying" class="hover:text-white transition-colors">Explore The Scent</a>
+          <a href="buy.html" class="text-white font-medium hover:underline">Buy Perfume (30 ml)</a>
+        </div>
+
+        <!-- Колонка 3: Контакти -->
+        <div class="flex flex-col gap-3">
+          <p class="font-barlow-condensed font-semibold text-white text-[17px] uppercase tracking-wider mb-1">
+            Contacts &amp; Flagship
+          </p>
+          <p class="mb-0 text-white font-medium">Paris Flagship Boutique</p>
+          <p class="mb-0 text-zadig-grey">20 Rue Cambon, 75001 Paris, France</p>
+          <a href="mailto:press@zadig-et-voltaire.com" class="hover:text-white transition-colors">press@zadig-et-voltaire.com</a>
+          <a href="tel:+33142218920" class="hover:text-white transition-colors">+33 (0)1 42 21 89 20</a>
+        </div>
+
+        <!-- Колонка 4: Соцмережі -->
+        <div class="flex flex-col gap-3">
+          <p class="font-barlow-condensed font-semibold text-white text-[17px] uppercase tracking-wider mb-1">
+            Follow Us
+          </p>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            Instagram
+          </a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            TikTok
+          </a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            YouTube
+          </a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            Facebook
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Нижній рядок -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-zadig-grey/80">
+        <p class="mb-0">© 2026 ZADIG&amp;VOLTAIRE. ALL RIGHTS RESERVED.</p>
+        <div class="flex flex-wrap gap-6 sm:gap-8">
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">Privacy Policy</a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">Terms of Service</a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">Cookies Settings</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Floating Toast Notification -->
+  <div id="toast-notification"
+       class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-black text-white px-6 py-3.5 shadow-2xl font-barlow text-[14px] flex items-center gap-3 transition-all duration-300 pointer-events-none opacity-0 translate-y-4 max-w-[90vw] text-center"
+       role="status" aria-live="polite">
+    <span class="w-2 h-2 rounded-full bg-white shrink-0 animate-pulse"></span>
+    <span id="toast-message">This section is currently under development. Stay tuned for updates!</span>
+  </div>
+
+
+  <!-- State sync, Masks & Shipping Calculation script -->
+  <script>
+    // Read state from URL query or localStorage
+    const params = new URLSearchParams(window.location.search);
+    const qty = parseInt(params.get('qty') || localStorage.getItem('zadig_order_qty') || '1');
+    const subtotal = parseFloat(params.get('total') || localStorage.getItem('zadig_order_total') || (qty * 55.0).toFixed(2));
+
+    let shippingCost = 5.00; // Standart shipping default is €5.00
+
+    const orderQtyEl = document.getElementById('order-qty');
+    const orderItemPriceEl = document.getElementById('order-item-price');
+    const orderSubtotalEl = document.getElementById('order-subtotal');
+    const orderShippingEl = document.getElementById('order-shipping');
+    const orderTotalEl = document.getElementById('order-total');
+
+    function updateSummary() {
+      orderQtyEl.textContent = qty;
+      orderItemPriceEl.textContent = '€' + subtotal.toFixed(2);
+      orderSubtotalEl.textContent = '€' + subtotal.toFixed(2);
+      orderShippingEl.textContent = '€' + shippingCost.toFixed(2);
+      const grandTotal = subtotal + shippingCost;
+      orderTotalEl.textContent = '€' + grandTotal.toFixed(2);
+      localStorage.setItem('zadig_final_grand_total', grandTotal.toFixed(2));
+    }
+
+    // Shipping tabs interaction & dynamic pricing
+    const shippingRadios = document.querySelectorAll('input[name="shipping_method"]');
+    const shippingLabels = document.querySelectorAll('.shipping-tab');
+
+    shippingLabels.forEach((label, idx) => {
+      label.addEventListener('click', () => {
+        shippingLabels.forEach(l => {
+          l.classList.remove('active');
+          l.classList.add('opacity-60');
+          const title = l.querySelector('span:first-of-type');
+          if (title) title.style.color = '#757474';
+        });
+        label.classList.add('active');
+        label.classList.remove('opacity-60');
+        const title = label.querySelector('span:first-of-type');
+        if (title) title.style.color = '#000';
+
+        const radio = label.querySelector('input[type="radio"]');
+        if (radio) {
+          radio.checked = true;
+          if (radio.value === 'standard') {
+            shippingCost = 5.00;
+          } else {
+            shippingCost = 0.00; // Post Office is free
+          }
+          updateSummary();
+        }
+      });
+    });
+
+    // ── МАСКА ДЛЯ КАРТКИ: 0000 0000 0000 0000 ──
+    const cardInput = document.getElementById('cardNumber');
+    cardInput.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/\D/g, '').substring(0, 16);
+      let formatted = value.match(/.{1,4}/g)?.join(' ') || '';
+      e.target.value = formatted;
+    });
+
+    // ── МАСКА ДЛЯ ДАТИ: MM/YY ──
+    const expInput = document.getElementById('expDate');
+    expInput.addEventListener('input', function(e) {
+      let value = e.target.value.replace(/\D/g, '').substring(0, 4);
+      if (value.length >= 3) {
+        e.target.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+      } else {
+        e.target.value = value;
+      }
+    });
+
+    // ── МАСКА ДЛЯ CVC: 3-4 цифри ──
+    const cvcInput = document.getElementById('cvc');
+    cvcInput.addEventListener('input', function(e) {
+      e.target.value = e.target.value.replace(/\D/g, '').substring(0, 4);
+    });
+
+    function showToast(msg) {
+      var toast = document.getElementById('toast-notification');
+      var msgEl = document.getElementById('toast-message');
+      if (!toast) return;
+      if (msg && msgEl) msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(function() {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    // Initialize
+    updateSummary();
+  </script>
+
+</body>
+</html>

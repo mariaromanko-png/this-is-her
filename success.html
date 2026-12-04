@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZADIG&amp;VOLTAIRE — ORDER PLACED</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Barlow + Barlow Semi Condensed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            'barlow': ['Barlow', 'sans-serif'],
+            'barlow-condensed': ['Barlow Semi Condensed', 'sans-serif'],
+          },
+          colors: {
+            'zadig-black':  '#070001',
+            'zadig-grey':   '#757474',
+            'zadig-white':  '#FFFFFF',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #fff;
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+      color: #000;
+    }
+
+    /* ── Кнопка Keep Shopping зі стрілкою та підкресленням при hover ── */
+    .btn-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 6px 0;
+      text-decoration: none;
+      color: inherit;
+    }
+    .btn-link .btn-arrow {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .btn-link:hover .btn-arrow,
+    .btn-link:focus .btn-arrow {
+      transform: translateX(4px);
+    }
+    .btn-link .btn-text {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+    .btn-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: currentColor;
+      transition: width 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .btn-link:hover::after,
+    .btn-link:focus::after {
+      width: 100%;
+    }
+
+    p, h1, h2, h3, span, a {
+      text-wrap: pretty;
+    }
+  </style>
+</head>
+
+<body class="bg-white min-h-screen flex flex-col justify-between">
+
+  <!-- ══════════════════════════════════════════════
+       TOP BAR
+  ══════════════════════════════════════════════ -->
+  <header class="w-full h-[80px] bg-white border-b border-black/5 px-6 sm:px-12 lg:px-[72px] flex items-center justify-between sticky top-0 z-50">
+    <!-- Logo -->
+    <a href="index.html" class="block shrink-0">
+      <img src="assets/logo.svg" alt="ZADIG&amp;VOLTAIRE" width="200" height="28" class="block object-contain" />
+    </a>
+
+    <!-- Navigation links -->
+    <nav class="flex items-center gap-6 sm:gap-12 lg:gap-[72px]" aria-label="Success navigation">
+      <div class="hidden sm:flex items-center gap-6 sm:gap-12 lg:gap-[72px]">
+        <a href="index.html" class="font-barlow-condensed font-medium text-[16px] leading-[24px] text-zadig-grey hover:text-black transition-colors">
+          Main page
+        </a>
+        <a href="#" class="font-barlow-condensed font-medium text-[16px] leading-[24px] text-zadig-grey hover:text-black transition-colors">
+          Follow us
+        </a>
+        <a href="#" class="font-barlow-condensed font-medium text-[16px] leading-[24px] text-zadig-grey hover:text-black transition-colors">
+          About
+        </a>
+      </div>
+    </nav>
+  </header>
+
+
+  <!-- ══════════════════════════════════════════════
+       ORDER SUCCESS SECTION (Figma node 230:4804)
+  ══════════════════════════════════════════════ -->
+  <main class="flex-grow max-w-[1920px] mx-auto w-full px-6 sm:px-12 lg:px-[72px] py-[60px] lg:py-[120px] flex items-center">
+    <div class="flex flex-col lg:flex-row items-start justify-between gap-[48px] sm:gap-[64px] xl:gap-[120px] w-full" data-node-id="384:1094">
+
+      <!-- Ліва колонка: Інформація про успішне замовлення (node 230:4836, w: 1026px) -->
+      <div class="flex flex-col gap-[36px] sm:gap-[48px] items-start max-w-[1026px] w-full">
+
+        <!-- Заголовок та підпис (node 230:4817, текст 16px) -->
+        <div class="flex flex-col gap-[24px] sm:gap-[36px] items-start text-black w-full">
+          <h1 class="font-barlow-condensed font-bold text-[clamp(32px,4vw,72px)] lg:whitespace-nowrap leading-tight uppercase mb-0 tracking-tight" data-node-id="230:4809">
+            ORDER PLACED SUCCESSFULLY!
+          </h1>
+          <div class="font-barlow font-medium text-[16px] text-black leading-relaxed max-w-[535px]" data-node-id="230:4807">
+            <p class="mb-1">Your order is on itʼs way.</p>
+            <p class="mb-0">Weʼre sent a confirmation email with an order list and all the payment details.</p>
+          </div>
+        </div>
+
+        <!-- Кнопка KEEP SHOPPING (node 230:4827) — уніфікована зі стрілкою ліворуч -->
+        <a href="index.html" class="btn-link text-black pt-2">
+          <span class="btn-arrow">
+            <img src="assets/icon-arrow-black.svg" alt="" aria-hidden="true" width="18" height="18" />
+          </span>
+          <span class="btn-text">KEEP SHOPPING</span>
+        </a>
+      </div>
+
+      <!-- Права колонка: Wings Icon (node 230:4818, w: 564px, h: 188px) -->
+      <div class="w-full max-w-[320px] sm:max-w-[440px] lg:max-w-[564px] h-[120px] sm:h-[160px] lg:h-[188px] relative shrink-0 flex items-center justify-start lg:justify-end" data-node-id="230:4818">
+        <img
+          src="assets/wings-icon.svg"
+          alt="Zadig &amp; Voltaire Wings"
+          class="w-full h-full object-contain pointer-events-none"
+        />
+      </div>
+
+    </div>
+  </main>
+
+
+  <!-- ══════════════════════════════════════════════
+       FOOTER: РОЗШИРЕНИЙ БРЕНДОВИЙ ФУТЕР
+  ══════════════════════════════════════════════ -->
+  <footer class="bg-zadig-black border-t border-white/10 pt-[56px] pb-[36px] px-6 sm:px-12 lg:px-[72px] text-zadig-grey text-[15px] font-barlow mt-[60px]">
+    <div class="max-w-[1920px] mx-auto flex flex-col gap-[48px]">
+
+      <!-- 4 колонки: Бренд, Навігація, Контакти, Соцмережі -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[40px] lg:gap-[64px] pb-[40px] border-b border-white/10">
+
+        <!-- Колонка 1: Бренд -->
+        <div class="flex flex-col gap-4">
+          <p class="font-barlow-condensed font-bold text-white text-[28px] tracking-wider mb-0 leading-none">
+            ZADIG&amp;VOLTAIRE
+          </p>
+          <p class="text-zadig-grey text-[15px] leading-relaxed max-w-[300px] mb-0">
+            A rebellious spirit and effortless Parisian elegance. This Is Her! — the signature fragrance of fearless individuality.
+          </p>
+        </div>
+
+        <!-- Колонка 2: Навігація -->
+        <div class="flex flex-col gap-3">
+          <p class="font-barlow-condensed font-semibold text-white text-[17px] uppercase tracking-wider mb-1">
+            Navigation
+          </p>
+          <a href="index.html#discover" class="hover:text-white transition-colors">Discover The Fragrance</a>
+          <a href="index.html#pyramid" class="hover:text-white transition-colors">Olfactive Pyramid</a>
+          <a href="index.html#reviews" class="hover:text-white transition-colors">Fragrance Reviews</a>
+          <a href="index.html#buying" class="hover:text-white transition-colors">Explore The Scent</a>
+          <a href="buy.html" class="text-white font-medium hover:underline">Buy Perfume (30 ml)</a>
+        </div>
+
+        <!-- Колонка 3: Контакти -->
+        <div class="flex flex-col gap-3">
+          <p class="font-barlow-condensed font-semibold text-white text-[17px] uppercase tracking-wider mb-1">
+            Contacts &amp; Flagship
+          </p>
+          <p class="mb-0 text-white font-medium">Paris Flagship Boutique</p>
+          <p class="mb-0 text-zadig-grey">20 Rue Cambon, 75001 Paris, France</p>
+          <a href="mailto:press@zadig-et-voltaire.com" class="hover:text-white transition-colors">press@zadig-et-voltaire.com</a>
+          <a href="tel:+33142218920" class="hover:text-white transition-colors">+33 (0)1 42 21 89 20</a>
+        </div>
+
+        <!-- Колонка 4: Соцмережі -->
+        <div class="flex flex-col gap-3">
+          <p class="font-barlow-condensed font-semibold text-white text-[17px] uppercase tracking-wider mb-1">
+            Follow Us
+          </p>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            Instagram
+          </a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            TikTok
+          </a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            YouTube
+          </a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">
+            Facebook
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Нижній рядок -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-zadig-grey/80">
+        <p class="mb-0">© 2026 ZADIG&amp;VOLTAIRE. ALL RIGHTS RESERVED.</p>
+        <div class="flex flex-wrap gap-6 sm:gap-8">
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">Privacy Policy</a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">Terms of Service</a>
+          <a href="javascript:void(0)" onclick="showToast()" class="hover:text-white transition-colors">Cookies Settings</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Floating Toast Notification -->
+  <div id="toast-notification"
+       class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] bg-black text-white px-6 py-3.5 shadow-2xl font-barlow text-[14px] flex items-center gap-3 transition-all duration-300 pointer-events-none opacity-0 translate-y-4 max-w-[90vw] text-center"
+       role="status" aria-live="polite">
+    <span class="w-2 h-2 rounded-full bg-white shrink-0 animate-pulse"></span>
+    <span id="toast-message">This section is currently under development. Stay tuned for updates!</span>
+  </div>
+
+  <script>
+    function showToast(msg) {
+      var toast = document.getElementById('toast-notification');
+      var msgEl = document.getElementById('toast-message');
+      if (!toast) return;
+      if (msg && msgEl) msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(function() {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+  </script>
+
+</body>
+</html>
